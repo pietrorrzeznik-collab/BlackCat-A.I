@@ -1,5 +1,12 @@
-repeat task.wait() until game:IsLoaded()
-
+--[[
+     ____  _            _    ____      _
+    | __ )| | __ _  ___| | _/ ___|__ _| |_
+    |  _ \| |/ _` |/ __| |/ / |   / _` | __|
+    | |_) | | (_| | (__|   <| |__| (_| | |_
+    |____/|_|\__,_|\___|_|\_\\____\__,_|\__|
+     \
+     |\Welcome to BlackCat   ~  A.I. version
+]]--
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local CoreGui = game:GetService("CoreGui")

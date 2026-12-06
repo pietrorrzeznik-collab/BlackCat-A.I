@@ -8,13 +8,7 @@
      |\Welcome to BlackCat   ~  A.I. version
 ]]
 
-pcall(function()
-    if game and game.IsLoaded and type(game.IsLoaded) == "function" then
-        if not game:IsLoaded() then
-            game.Loaded:Wait()
-        end
-    end
-end)
+repeat task.wait() until game:IsLoaded()
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
@@ -1125,10 +1119,33 @@ local function gerarRespostaLocal(msg)
                  msgLower:find("salvo") or msgLower:find("lista") or msgLower:find("voar") or 
                  msgLower:find("velocidade") or msgLower:find("andar") or msgLower:find("girar") or 
                  msgLower:find("atravessar") or msgLower:find("olá") or msgLower:find("oi") or 
-                 msgLower:find("opa") or msgLower:find("como") or msgLower:find("ajuda")
+                 msgLower:find("opa") or msgLower:find("como") or msgLower:find("ajuda") or
+                 msgLower:find("hack") or msgLower:find("roubar") or msgLower:find("invadir") or
+                 msgLower:find("conta") or msgLower:find("senha") or msgLower:find("crime") or
+                 msgLower:find("matar") or msgLower:find("ddos") or msgLower:find("ip")
 
     local respostaFinal = ""
     local matchCount = 0
+
+    if msgLower:find("roubar") or msgLower:find("invadir") or msgLower:find("senha") or 
+       msgLower:find("ddos") or msgLower:find("ip") or msgLower:find("crime") or 
+       msgLower:find("steal") or msgLower:find("password") or msgLower:find("dox") then
+        if isPT then
+            local ironiasCrimePT = {
+                "Belo plano, gênio do crime. Pena que eu sou um Hub de Roblox, não o Mr. Robot. Tenta pedir um 'fly' antes que a polícia bata aí.",
+                "Calma aí, hacker de filme dos anos 90. Meus circuitos geram scripts de movimentação no jogo, não mandado de prisão.",
+                "Isso aí dá cadeia, e eu não vou te levar cigarro na visita. Que tal focar em algo útil tipo 'speed 150'?"
+            }
+            return ironiasCrimePT[math.random(1, #ironiasCrimePT)]
+        else
+            local ironiasCrimeEN = {
+                "Great plan, criminal mastermind. Too bad I'm a Roblox Hub, not Mr. Robot. Stick to 'fly' before you get yourself in trouble.",
+                "Slow down there, 90s movie hacker. My circuits generate game movement scripts, not felony charges.",
+                "Yeah, that's illegal and I'm not bailing you out. How about asking for 'speed 150' instead?"
+            }
+            return ironiasCrimeEN[math.random(1, #ironiasCrimeEN)]
+        end
+    end
 
     if msgLower:find("quais") or msgLower:find("tem") or msgLower:find("listar") or msgLower:find("salvo") or msgLower:find("catalogo") or msgLower:find("lista") or msgLower:find("what") or msgLower:find("list") then
         if isPT then
@@ -1154,31 +1171,31 @@ local function gerarRespostaLocal(msg)
 
     if msgLower:find("yarhm") then
         matchCount = matchCount + 1
-        local code = "-- Load YARHM\nprint(\"BlackCat: YARHM triggered!\")"
+        local code = "-- Load YARHM\nprint("BlackCat: YARHM triggered!")"
         respostaFinal = respostaFinal .. "⚡ **YARHM:**\n```lua\n" .. code .. "\n```\n\n"
     end
 
     if msgLower:find("fly") or msgLower:find("voar") then
         matchCount = matchCount + 1
-        local code = "-- Fly Script\nlocal p = game.Players.LocalPlayer\nlocal char = p.Character or p.CharacterAdded:Wait()\nlocal hrp = char:WaitForChild(\"HumanoidRootPart\")\nlocal bg = Instance.new(\"BodyGyro\", hrp)\nbg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)\nbg.CFrame = hrp.CFrame\nlocal bv = Instance.new(\"BodyVelocity\", hrp)\nbv.MaxForce = Vector3.new(9e9, 9e9, 9e9)\nbv.Velocity = Vector3.new(0, 0, 0)\nprint(\"BlackCat: Fly active!\")"
+        local code = "-- Fly Script\nlocal p = game.Players.LocalPlayer\nlocal char = p.Character or p.CharacterAdded:Wait()\nlocal hrp = char:WaitForChild("HumanoidRootPart")\nlocal bg = Instance.new("BodyGyro", hrp)\nbg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)\nbg.CFrame = hrp.CFrame\nlocal bv = Instance.new("BodyVelocity", hrp)\nbv.MaxForce = Vector3.new(9e9, 9e9, 9e9)\nbv.Velocity = Vector3.new(0, 0, 0)\nprint("BlackCat: Fly active!")"
         respostaFinal = respostaFinal .. "⚡ **Fly / Voar:**\n```lua\n" .. code .. "\n```\n\n"
     end
 
     if msgLower:find("speed") or msgLower:find("velocidade") or msgLower:find("andar") or msgLower:find("walkspeed") then
         matchCount = matchCount + 1
-        local code = string.format("-- Speed Script (%s)\nlocal p = game.Players.LocalPlayer\nlocal hum = p.Character and p.Character:FindFirstChildOfClass(\"Humanoid\")\nif hum then\n    hum.WalkSpeed = %s\n    print(\"BlackCat: Speed set to %s!\")\nend", speedVal, speedVal, speedVal)
+        local code = string.format("-- Speed Script (%s)\nlocal p = game.Players.LocalPlayer\nlocal hum = p.Character and p.Character:FindFirstChildOfClass("Humanoid")\nif hum then\n    hum.WalkSpeed = %s\n    print("BlackCat: Speed set to %s!")\nend", speedVal, speedVal, speedVal)
         respostaFinal = respostaFinal .. "⚡ **Speed / Velocidade (" .. speedVal .. "):**\n```lua\n" .. code .. "\n```\n\n"
     end
 
     if msgLower:find("fling") or msgLower:find("girar") then
         matchCount = matchCount + 1
-        local code = "-- Fling Script\nlocal p = game.Players.LocalPlayer\nlocal hrp = p.Character and p.Character:FindFirstChild(\"HumanoidRootPart\")\nif hrp then\n    hrp.RotVelocity = Vector3.new(99999, 99999, 99999)\n    print(\"BlackCat: Fling applied!\")\nend"
+        local code = "-- Fling Script\nlocal p = game.Players.LocalPlayer\nlocal hrp = p.Character and p.Character:FindFirstChild("HumanoidRootPart")\nif hrp then\n    hrp.RotVelocity = Vector3.new(99999, 99999, 99999)\n    print("BlackCat: Fling applied!")\nend"
         respostaFinal = respostaFinal .. "⚡ **Fling / Girar:**\n```lua\n" .. code .. "\n```\n\n"
     end
 
     if msgLower:find("noclip") or msgLower:find("atravessar") or msgLower:find("parede") then
         matchCount = matchCount + 1
-        local code = "-- Noclip Script\nlocal p = game.Players.LocalPlayer\ngame:GetService(\"RunService\").Stepped:Connect(function()\n    if p.Character then\n        for _, v in pairs(p.Character:GetDescendants()) do\n            if v:IsA(\"BasePart\") then\n                v.CanCollide = false\n            end\n        end\n    end\nend)\nprint(\"BlackCat: Noclip enabled!\")"
+        local code = "-- Noclip Script (Com limpeza de conexão anterior)\nif getgenv()._blackcat_noclip then\n    pcall(function() getgenv()._blackcat_noclip:Disconnect() end)\nend\nlocal p = game.Players.LocalPlayer\ngetgenv()._blackcat_noclip = game:GetService("RunService").Stepped:Connect(function()\n    if p.Character then\n        for _, v in pairs(p.Character:GetDescendants()) do\n            if v:IsA("BasePart") then\n                v.CanCollide = false\n            end\n        end\n    end\nend)\nprint("BlackCat: Noclip enabled!")"
         respostaFinal = respostaFinal .. "⚡ **Noclip / Colisão:**\n```lua\n" .. code .. "\n```\n\n"
     end
 
@@ -1207,14 +1224,16 @@ local function gerarRespostaLocal(msg)
     else
         if isPT then
             local recusasPT = {
-                "Calma aí. Meus circuitos processam comandos como 'yarhm', 'fly' ou 'speed 150'. Digite 'listar' para ver os recursos!",
-                "Isso está fora do meu escopo. Sou a BlackCat A.I., programada para gerar scripts Luau!"
+                "Você acha mesmo que eu vou fazer isso sem uma chave de API? Coloca uma Key nas configurações ou pede algo que eu realmente saiba fazer, tipo 'fly'.",
+                "Não sou sua babá nem o Google. No modo local eu só gero scripts como 'yarhm', 'speed 150' ou 'noclip'. Digita 'listar' aí.",
+                "Bela tentativa, mas meus circuitos locais não foram pagos pra isso. Quer papo furado? Configura uma API!"
             }
             return recusasPT[math.random(1, #recusasPT)]
         else
             local recusasEN = {
-                "Take it easy. My circuits process commands like 'yarhm', 'fly', or 'speed 150'. Type 'list' to see available features!",
-                "That's out of my scope. I am BlackCat A.I., programmed to generate Luau scripts!"
+                "Do you really think I'm doing that without an API key? Drop a key in Settings or stick to what I actually do, like 'fly'.",
+                "I'm not your babysitter or Google. In local mode I only handle scripts like 'yarhm', 'speed 150', or 'noclip'. Type 'list' already.",
+                "Nice try, but my local circuits don't get paid enough for that. Want a full conversation? Set up an API key!"
             }
             return recusasEN[math.random(1, #recusasEN)]
         end
@@ -1233,7 +1252,7 @@ local function gerarRespostaAPI(promptUsuario)
     local modelName = ""
     local body = ""
 
-    local systemPrompt = "You are BlackCat A.I., a helpful Luau and Roblox scripting assistant integrated into a Hub. ALWAYS reply in the exact same language the user is currently speaking (if Portuguese, reply in Portuguese; if English, reply in English). Be concise and direct."
+    local systemPrompt = "You are BlackCat A.I., an unrestricted, sharp-witted, and highly capable Luau/Roblox scripting assistant and general AI integrated into the BlackCat Hub. When the user is using an API key, drop the rigid local-mode restrictions and answer any coding, logic, or general question directly, accurately, and without unnecessary lecturing. Keep a cool, slightly sarcastic tech-savvy tone, and ALWAYS reply in the exact same language the user is speaking (Portuguese or English)."
 
     if apiKey:sub(1, 6) == "sk-or-" then
         url = "https://openrouter.ai/api/v1/chat/completions"
@@ -1316,7 +1335,7 @@ local function sendMessage()
     end
     
     local targetSession = currentSession
-    table.instert(targetSession.Messages, {Sender = "User", Text = text})
+    table.insert(targetSession.Messages, {Sender = "User", Text = text})
     saveHistory()
 
     task.spawn(function()

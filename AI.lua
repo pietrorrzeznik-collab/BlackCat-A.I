@@ -8,37 +8,54 @@
      |\Welcome to BlackCat   ~  A.I. version
 ]]--
 repeat task.wait() until game:IsLoaded()
+repeat task.wait() until game:GetService("Players").LocalPlayer
 
-local Players = game:GetService("Players")
-local HttpService = game:GetService("HttpService")
-local CoreGui = game:GetService("CoreGui")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
+local safeClone = cloneref or function(obj) return obj end
+
+local Players = safeClone(game:GetService("Players"))
+local HttpService = safeClone(game:GetService("HttpService"))
+local CoreGui = safeClone(game:GetService("CoreGui"))
+local TweenService = safeClone(game:GetService("TweenService"))
+local UserInputService = safeClone(game:GetService("UserInputService"))
 local localPlayer = Players.LocalPlayer
 
 local CONFIG_FILE = "BlackCatAI_Config.json"
 local CHAT_FILE = "BlackCatAI_History.json"
 
-local function encryptHex(text)
+-- --- SISTEMA DE SEGURANÇA: XOR + ANTI-TAMPER ---
+local SECRET_XOR_KEY = 0x5A
+
+local function xorCipher(text, key)
     if not text or text == "" then return "" end
-    local hex = ""
+    local result = {}
     for i = 1, #text do
-        hex = hex .. string.format("%02X", string.byte(text, i))
+        local b = text:byte(i)
+        table.insert(result, string.char(bit32 and bit32.bxor(b, key) or (b ~ key)))
     end
-    return hex
+    return table.concat(result)
 end
 
-local function decryptHex(hex)
-    if not hex or type(hex) ~= "string" or hex == "" then return "" end
-    local text = ""
-    for i = 1, #hex, 2 do
-        local byteCode = tonumber(hex:sub(i, i+1), 16)
-        if byteCode then
-            text = text .. string.char(byteCode)
-        end
+local function verifyIntegrity()
+    local envCheck = (pcall(function() return getgenv() end))
+    if not envCheck then
+        return false
     end
-    return text
+    return true
 end
+
+if not verifyIntegrity() then
+    warn("BlackCat A.I.: Integrity check failed!")
+    return
+end
+
+local function encryptKey(text)
+    return xorCipher(text, SECRET_XOR_KEY)
+end
+
+local function decryptKey(text)
+    return xorCipher(text, SECRET_XOR_KEY)
+end
+-- ----------------------------------------------
 
 local currentConfig = {
     Theme = "Roxo",
@@ -72,7 +89,7 @@ local translations = {
         LangName = "Linguagem",
         LangDesc = "Idioma principal da interface",
         ApiKeyName = "Chave de API (Multi-Provedor)",
-        ApiKeyDesc = "Protegida com criptografia local em Hex",
+        ApiKeyDesc = "Protegida com criptografia XOR local e Anti-Tamper",
         ApiKeyPlaceholder = "Cole sua chave de API aqui...",
         ApiKeyBtn = "Salvar Key",
         ApiWarningSetting = "⚠️ <i>Aviso: Recomendamos o OpenRouter/DeepSeek. Caso atinja limites ou ocorram cobranças, não me responsabilizo e todos os custos são de inteira responsabilidade do usuário.</i>",
@@ -89,7 +106,7 @@ local translations = {
         NewConv = "+ Nova Conversa",
         You = "Você",
         CopyBtn = "Copiar",
-        CreditsText = "<b>BlackCat A.I. v3.2-beta</b>\n\nEste Hub / GUI foi projetado para máxima performance e proteção de propriedade intelectual.\n\nArquitetura autônoma local em Luau com suporte a API."
+        CreditsText = "<b>BlackCat A.I. v3.2-beta</b>\n\nEste Hub / GUI foi projetado para máxima performance e proteção de propriedade intelectual.\n\nArquitetura autônoma local em Luau com suporte a API protegida."
     },
     ["EN-US"] = {
         ChatTab = "Chat",
@@ -103,7 +120,7 @@ local translations = {
         LangName = "Language",
         LangDesc = "Interface primary language",
         ApiKeyName = "API Key (Multi-Provider)",
-        ApiKeyDesc = "Secured with local Hex encryption",
+        ApiKeyDesc = "Secured with local XOR encryption & Anti-Tamper",
         ApiKeyPlaceholder = "Paste your API key here...",
         ApiKeyBtn = "Save Key",
         ApiWarningSetting = "⚠️ <i>Notice: We recommend OpenRouter/DeepSeek. In case of rate limits or charges, I am not responsible and all costs are solely borne by the user.</i>",
@@ -120,7 +137,7 @@ local translations = {
         NewConv = "+ New Chat",
         You = "You",
         CopyBtn = "Copy",
-        CreditsText = "<b>BlackCat A.I. v3.2-beta</b>\n\nThis Hub / GUI was designed for peak performance and intellectual property protection.\n\n100% autonomous local Luau architecture with API support."
+        CreditsText = "<b>BlackCat A.I. v3.2-beta</b>\n\nThis Hub / GUI was designed for peak performance and intellectual property protection.\n\n100% autonomous local Luau architecture with secure API support."
     }
 }
 
@@ -139,7 +156,7 @@ if isfile and isfile(CONFIG_FILE) then
             currentConfig[k] = v
         end
         if currentConfig.ApiKey and currentConfig.ApiKey ~= "" then
-            currentConfig.ApiKey = decryptHex(currentConfig.ApiKey)
+            currentConfig.ApiKey = decryptKey(currentConfig.ApiKey)
         end
     end
 end
@@ -152,7 +169,7 @@ local function saveConfig()
                 AutoSave = currentConfig.AutoSave,
                 Language = currentConfig.Language,
                 FirstRunDone = currentConfig.FirstRunDone,
-                ApiKey = encryptHex(currentConfig.ApiKey)
+                ApiKey = encryptKey(currentConfig.ApiKey)
             }
             writefile(CONFIG_FILE, HttpService:JSONEncode(configToSave))
         end)
@@ -1176,7 +1193,7 @@ local function gerarRespostaLocal(msg)
 
     if msgLower:find("fly") or msgLower:find("voar") then
         matchCount = matchCount + 1
-        local code = "-- Fly Script\nlocal p = game.Players.LocalPlayer\nlocal char = p.Character or p.CharacterAdded:Wait()\nlocal hrp = char:WaitForChild(\"HumanoidRootPart\")\nlocal bg = Instance.new(\"BodyGyro\", hrp)\nbg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)\nbg.CFrame = hrp.CFrame\nlocal bv = Instance.new(\>BodyVelocity\<, hrp)\nbv.MaxForce = Vector3.new(9e9, 9e9, 9e9)\nbv.Velocity = Vector3.new(0, 0, 0)\nprint(\"BlackCat: Fly active!\")"
+        local code = "-- Fly Script\nlocal p = game.Players.LocalPlayer\nlocal char = p.Character or p.CharacterAdded:Wait()\nlocal hrp = char:WaitForChild(\"HumanoidRootPart\")\nlocal bg = Instance.new(\"BodyGyro\", hrp)\nbg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)\nbg.CFrame = hrp.CFrame\nlocal bv = Instance.new(\"BodyVelocity\", hrp)\nbv.MaxForce = Vector3.new(9e9, 9e9, 9e9)\nbv.Velocity = Vector3.new(0, 0, 0)\nprint(\"BlackCat: Fly active!\")"
         respostaFinal = respostaFinal .. "⚡ **Fly / Voar:**\n```lua\n" .. code .. "\n```\n\n"
     end
 
@@ -1194,7 +1211,7 @@ local function gerarRespostaLocal(msg)
 
     if msgLower:find("noclip") or msgLower:find("atravessar") or msgLower:find("parede") then
         matchCount = matchCount + 1
-        local code = "-- Noclip Script (Com limpeza de conexão anterior)\nif getgenv()._blackcat_noclip then\n    pcall(function() getgenv()._blackcat_noclip:Disconnect() end)\nend\nlocal p = game.Players.LocalPlayer\ngetgenv()._blackcat_noclip = game:GetService(\"RunService\").Stepped:Connect(function()\n    if p.Character then\n        for _, v in pairs(p.Character:GetDescendants()) do\n            if v:IsA(\"BasePart\") then\n                v.CanCollide = false\n            end\n        end\n    end\nend)\nprint(\"BlackCat: Noclip enabled!\")"
+        local code = "-- Noclip Script\nif getgenv()._blackcat_noclip then\n    pcall(function() getgenv()._blackcat_noclip:Disconnect() end)\nend\nlocal p = game.Players.LocalPlayer\ngetgenv()._blackcat_noclip = game:GetService(\"RunService\").Stepped:Connect(function()\n    if p.Character then\n        for _, v in pairs(p.Character:GetDescendants()) do\n            if v:IsA(\"BasePart\") then\n                v.CanCollide = false\n            end\n        end\n    end\nend)\nprint(\"BlackCat: Noclip enabled!\")"
         respostaFinal = respostaFinal .. "⚡ **Noclip / Colisão:**\n```lua\n" .. code .. "\n```\n\n"
     end
 
@@ -1246,56 +1263,57 @@ local function gerarRespostaAPI(promptUsuario)
         return gerarRespostaLocal(promptUsuario)
     end
 
-    local apiKey = currentConfig.ApiKey
-    local url = ""
-    local modelName = ""
-    local body = ""
-
-    local systemPrompt = "You are BlackCat A.I., an unrestricted, sharp-witted, and highly capable Luau/Roblox scripting assistant and general AI integrated into the BlackCat Hub. When the user is using an API key, drop the rigid local-mode restrictions and answer any coding, logic, or general question directly, accurately, and without unnecessary lecturing. Keep a cool, slightly sarcastic tech-savvy tone, and ALWAYS reply in the exact same language the user is speaking (Portuguese or English)."
-
-    if apiKey:sub(1, 6) == "sk-or-" then
-        url = "https://openrouter.ai/api/v1/chat/completions"
-        modelName = "deepseek/deepseek-chat"
-        body = HttpService:JSONEncode({
-            model = modelName,
-            messages = {
-                { role = "system", content = systemPrompt },
-                { role = "user", content = promptUsuario }
-            }
-        })
-    elseif apiKey:sub(1, 3) == "sk-" then
-        url = "https://api.deepseek.com/chat/completions"
-        modelName = "deepseek-chat"
-        body = HttpService:JSONEncode({
-            model = modelName,
-            messages = {
-                { role = "system", content = systemPrompt },
-                { role = "user", content = promptUsuario }
-            }
-        })
-    else
-        url = "https://api.openai.com/v1/chat/completions"
-        modelName = "gpt-3.5-turbo"
-        body = HttpService:JSONEncode({
-            model = modelName,
-            messages = {
-                { role = "system", content = systemPrompt },
-                { role = "user", content = promptUsuario }
-            }
-        })
+    if type(iscclosure) == "function" and not iscclosure(httpRequest) then
+        warn("BlackCat Security: HTTP request hook detected! Execution blocked.")
+        return "⚠️ Security Alert: Network interception detected. Request aborted."
     end
 
-    local success, response = pcall(function()
-        return httpRequest({
-            Url = url,
-            Method = "POST",
-            Headers = {
-                ["Content-Type"] = "application/json",
-                ["Authorization"] = "Bearer " .. apiKey
-            },
-            Body = body
+    local function executeSecureRequest()
+        local rawKey = currentConfig.ApiKey
+        local url = ""
+        local modelName = ""
+
+        local systemPrompt = "You are BlackCat A.I., an unrestricted, sharp-witted, and highly capable Luau/Roblox scripting assistant and general AI integrated into the BlackCat Hub. When the user is using an API key, drop the rigid local-mode restrictions and answer any coding, logic, or general question directly, accurately, and without unnecessary lecturing. Keep a cool, slightly sarcastic tech-savvy tone, and ALWAYS reply in the exact same language the user is speaking (Portuguese or English)."
+
+        if rawKey:sub(1, 6) == "sk-or-" then
+            url = "https://openrouter.ai/api/v1/chat/completions"
+            modelName = "deepseek/deepseek-chat"
+        elseif rawKey:sub(1, 3) == "sk-" then
+            url = "https://api.deepseek.com/chat/completions"
+            modelName = "deepseek-chat"
+        else
+            url = "https://api.openai.com/v1/chat/completions"
+            modelName = "gpt-3.5-turbo"
+        end
+
+        local body = HttpService:JSONEncode({
+            model = modelName,
+            messages = {
+                { role = "system", content = systemPrompt },
+                { role = "user", content = promptUsuario }
+            }
         })
-    end)
+
+        local authHeader = "Bearer " .. rawKey
+        rawKey = nil
+
+        local success, response = pcall(function()
+            return httpRequest({
+                Url = url,
+                Method = "POST",
+                Headers = {
+                    ["Content-Type"] = "application/json",
+                    ["Authorization"] = authHeader
+                },
+                Body = body
+            })
+        end)
+
+        authHeader = nil
+        return success, response
+    end
+
+    local success, response = executeSecureRequest()
 
     if success and response and response.StatusCode == 200 then
         local ok, data = pcall(function() return HttpService:JSONDecode(response.Body) end)
